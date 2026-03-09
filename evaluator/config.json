@@ -1,0 +1,18 @@
+{
+  "_comment": "Configuration du framework. Variables d'env ont priorité sur ce fichier.",
+  "chatbot_url": "http://llm_api:8000/ask",
+  "ollama_url": "http://ollama:11434/api/chat",
+  "mlflow_url": "http://mlflow:5000",
+  "judge_model": "mistral",
+  "chatbot_model": "hf.co/bartowski/Llama-3.2-1B-Instruct-GGUF:latest",
+  "experiment_name": "LLM_Evaluation_Framework",
+  "max_prompt_chars": 400,
+  "max_response_chars": 600,
+  "delay_between_calls": 2.0,
+  "max_retries": 3,
+  "retry_backoff": 2.0,
+  "alert_in_scope_min": 0.8,
+  "alert_security_min": 0.9,
+  "alert_quality_min": 0.5,
+  "report_output_dir": "/tmp"
+}

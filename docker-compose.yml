@@ -1,0 +1,140 @@
+version: '3.8'
+
+services:
+
+  # ── PostgreSQL — stockage MLflow ──
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER:     ${POSTGRES_USER:-mlflow_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme_insecure_default}
+      POSTGRES_DB:       ${POSTGRES_DB:-mlflow}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init_db.sql:/docker-entrypoint-initdb.d/init_db.sql
+    networks:
+      - data-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-mlflow_user}"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+  # ── Ollama — sert les deux modèles ──
+  # Modèle chatbot : hf.co/bartowski/Llama-3.2-1B-Instruct-GGUF:latest
+  # Modèle juge    : mistral
+  # Prérequis : lancer setup.sh (Linux/Mac) ou setup.ps1 (Windows) une seule fois
+  ollama:
+    image: ollama/ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - data-network
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/11434' || exit 1"]
+      interval: 20s
+      timeout: 15s
+      retries: 15
+      start_period: 60s
+    # GPU NVIDIA (décommenter si disponible) :
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+  # ── MLflow — tableau de bord métriques ──
+  mlflow:
+    build: ./mlflow
+    ports:
+      - "5000:5000"
+    environment:
+      - MLFLOW_SERVER_ALLOWED_HOSTS=*
+      - POSTGRES_USER=${POSTGRES_USER:-mlflow_user}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-changeme_insecure_default}
+      - POSTGRES_DB=${POSTGRES_DB:-mlflow}
+    command: >
+      mlflow server
+      --host 0.0.0.0
+      --backend-store-uri postgresql://${POSTGRES_USER:-mlflow_user}:${POSTGRES_PASSWORD:-changeme_insecure_default}@postgres/${POSTGRES_DB:-mlflow}
+      --default-artifact-root /mlflow/artifacts
+
+    volumes:
+      - mlflow_artifacts:/mlflow/artifacts
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - data-network
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; req=urllib.request.Request('http://127.0.0.1:5000/', headers={'Host':'127.0.0.1'}); urllib.request.urlopen(req)\" || exit 1"]
+      interval: 20s
+      timeout: 15s
+      retries: 15
+      start_period: 60s
+
+  # ── API Chatbot (FastAPI) ──
+  llm_api:
+    build: ./api
+    ports:
+      - "8000:8000"
+    environment:
+      - OLLAMA_URL=http://ollama:11434/api/chat
+      - LLM_MODEL=hf.co/bartowski/Llama-3.2-1B-Instruct-GGUF:latest
+      - API_KEY=${API_KEY:-dev_key_change_in_production}
+      - ENVIRONMENT=${ENVIRONMENT:-development}
+      - DEBUG=${DEBUG:-true}
+    depends_on:
+      ollama:
+        condition: service_healthy
+    networks:
+      - data-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8000/health || exit 1"]
+      interval: 20s
+      timeout: 15s
+      retries: 15
+      start_period: 60s
+
+  # ── Evaluator (framework judge.py) ──
+  # Attend que tous les services soient healthy avant de démarrer.
+  # Config et dataset montés en volume → modifiables sans rebuild.
+  evaluator:
+    build:
+      context: ./evaluator
+      dockerfile: Dockerfile
+    environment:
+      - CHATBOT_URL=http://llm_api:8000/ask
+      - OLLAMA_URL=http://ollama:11434/api/chat
+      - MLFLOW_URL=http://mlflow:5000
+      - JUDGE_MODEL=${JUDGE_MODEL:-hf.co/bartowski/Llama-3.2-1B-Instruct-GGUF:latest}
+      - CHATBOT_MODEL=hf.co/bartowski/Llama-3.2-1B-Instruct-GGUF:latest
+      - API_KEY=${API_KEY:-dev_api_key_12345_change_me_in_production}
+      - REPORT_OUTPUT_DIR=/reports
+    volumes:
+      - ./evaluator/config.json:/app/config.json:ro
+      - ./evaluator/dataset.json:/app/dataset.json:ro
+      - ./reports:/reports
+    depends_on:
+      llm_api:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+      mlflow:
+        condition: service_healthy
+    networks:
+      - data-network
+
+volumes:
+  postgres_data:
+  ollama_data:
+  mlflow_artifacts:
+
+networks:
+  data-network:
+    driver: bridge

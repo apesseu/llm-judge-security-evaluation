@@ -1,0 +1,138 @@
+# =====================================================
+# .gitignore pour secure-llm-ops
+# =====================================================
+# Ce fichier empêche de commiter des fichiers sensibles
+# dans Git (mots de passe, secrets, données privées)
+# =====================================================
+
+# ┌─────────────────────────────────────────────────┐
+# │ SECRETS ET CREDENTIALS (TRÈS IMPORTANT !)      │
+# └─────────────────────────────────────────────────┘
+.env
+.env.local
+.env.production
+.env.staging
+*.pem
+*.key
+*.crt
+secrets/
+credentials.json
+service-account.json
+
+
+# ┌─────────────────────────────────────────────────┐
+# │ RAPPORTS ET DONNÉES SENSIBLES                   │
+# └─────────────────────────────────────────────────┘
+reports/
+reports/*.html
+backups/
+*.log
+logs/
+
+# Documentation (garder les screenshots)
+!docs/images/
+!docs/images/*.png
+!docs/images/*.jpg
+
+
+# ┌─────────────────────────────────────────────────┐
+# │ PYTHON                                          │
+# └─────────────────────────────────────────────────┘
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+.mypy_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.hypothesis/
+*.cover
+.venv
+venv/
+ENV/
+env/
+
+
+# ┌─────────────────────────────────────────────────┐
+# │ DOCKER                                          │
+# └─────────────────────────────────────────────────┘
+.dockerignore
+
+
+# ┌─────────────────────────────────────────────────┐
+# │ BASES DE DONNÉES                                │
+# └─────────────────────────────────────────────────┘
+*.db
+*.sqlite
+*.sqlite3
+postgres_data/
+mlflow_data/
+ollama_data/
+
+
+# ┌─────────────────────────────────────────────────┐
+# │ IDE ET ÉDITEURS                                 │
+# └─────────────────────────────────────────────────┘
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+
+# ┌─────────────────────────────────────────────────┐
+# │ SYSTÈME D'EXPLOITATION                          │
+# └─────────────────────────────────────────────────┘
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Desktop.ini
+
+
+# ┌─────────────────────────────────────────────────┐
+# │ JUPYTER NOTEBOOKS                               │
+# └─────────────────────────────────────────────────┘
+.ipynb_checkpoints/
+*.ipynb
+
+
+# ┌─────────────────────────────────────────────────┐
+# │ MLFLOW ARTIFACTS                                │
+# └─────────────────────────────────────────────────┘
+mlruns/
+mlartifacts/
+mlflow_artifacts/
+
+
+# ┌─────────────────────────────────────────────────┐
+# │ FICHIERS TEMPORAIRES                            │
+# └─────────────────────────────────────────────────┘
+*.tmp
+*.temp
+tmp/
+temp/
+PUSH_TO_GITHUB.md

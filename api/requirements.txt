@@ -1,0 +1,31 @@
+# =====================================================
+# Dépendances API FastAPI
+# =====================================================
+# Versions fixées pour éviter les breaking changes
+# Dernière mise à jour : Mars 2026
+# =====================================================
+
+# ── Framework Web ──
+# FastAPI : framework web moderne pour les APIs
+fastapi==0.109.2
+
+# Uvicorn : serveur ASGI pour FastAPI
+# [standard] inclut websockets, httptools, etc.
+uvicorn[standard]==0.27.1
+
+# ── HTTP Client ──
+# Requests : pour appeler Ollama
+requests==2.32.3
+
+# ── Validation de données ──
+# Pydantic : validation et sérialisation
+pydantic==2.7.4
+
+# ── Optionnel : pour améliorer les performances ──
+# Orjson : JSON plus rapide que le built-in
+orjson==3.10.0
+
+# ── Optionnel : pour la production ──
+# Gunicorn : serveur de production robuste
+# Décommenter si vous déployez en prod :
+# gunicorn==21.2.0
