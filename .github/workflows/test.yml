@@ -19,11 +19,11 @@ jobs:
         echo "API_KEY=test_key_ci" >> .env
 
     - name: Start services
-      run: docker-compose up -d
+      run: docker compose up -d
 
     - name: Wait for services to be healthy
       run: |
-        timeout 300 bash -c 'until docker-compose ps | grep -q "healthy"; do sleep 5; done'
+        timeout 300 bash -c 'until docker compose ps | grep -q "healthy"; do sleep 5; done'
 
     - name: Test API health endpoint
       run: |
@@ -35,8 +35,8 @@ jobs:
 
     - name: Show logs
       if: always()
-      run: docker-compose logs
+      run: docker compose logs
 
     - name: Cleanup
       if: always()
-      run: docker-compose down -v
+      run: docker compose down -v
